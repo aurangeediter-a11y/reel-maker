@@ -445,9 +445,9 @@ RULES
 
 /* ================= state ================= */
 let st, logoImg=null, photoImg=null, voiceBuf=null, musicBuf=null, env=null;
-const DEF={script:EX.ur,lang:'auto',res:1,ep:'01',mock:true,logos:true,sfx:true,epSay:true,music:'soft',musicV:12,voice:'k:hm_omega',speed:1,me:{name:'',en:'',chan:'',intro:true,outro:true}};
+const DEF={script:EX.ur,lang:'auto',res:1,ep:'01',mock:true,logos:true,sfx:true,epSay:true,music:'soft',musicV:6,voice:'k:hm_omega',speed:1,me:{name:'',en:'',chan:'',intro:true,outro:true}};
 function loadState(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-  st=Object.assign({},DEF,d||{});st.me=Object.assign({},DEF.me,(d&&d.me)||{});
+  st=Object.assign({},DEF,d||{});if(!st.mv2){st.mv2=1;st.musicV=Math.min(st.musicV,6)}st.me=Object.assign({},DEF.me,(d&&d.me)||{});
   if(st.logo)mkImg(st.logo,i=>{logoImg=i;dirty=true});mkImg(st.photo||'me.jpg',i=>{photoImg=i;dirty=true})}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function mkImg(src,cb){const i=new Image();i.onload=()=>cb(i);i.src=src}
@@ -1010,7 +1010,7 @@ function sfxPlay(c,out,t,e){
   const k=e.k;
   if(k==='pen'){const n=nz(t,e.d),bp=c.createBiquadFilter(),hp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.frequency.value=3200;bp.Q.value=.9;hp.type='highpass';hp.frequency.value=1500;
     n.connect(bp);bp.connect(hp);hp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);let x=t;const r=rnd(Math.round(t*1000));
-    while(x<t+e.d){const st2=.05+r()*.09,lv=.08+r()*.14;g.gain.linearRampToValueAtTime(lv,x+st2*.35);g.gain.linearRampToValueAtTime(lv*.15,x+st2);bp.frequency.setValueAtTime(2600+r()*1600,x);x+=st2}
+    while(x<t+e.d){const st2=.05+r()*.09,lv=.035+r()*.05;g.gain.linearRampToValueAtTime(lv,x+st2*.35);g.gain.linearRampToValueAtTime(lv*.15,x+st2);bp.frequency.setValueAtTime(2600+r()*1600,x);x+=st2}
     g.gain.linearRampToValueAtTime(0,t+e.d+.03)}
   else if(k==='whoosh'){const n=nz(t,.45),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(350,t);bp.frequency.exponentialRampToValueAtTime(2400,t+.38);
     n.connect(bp);bp.connect(g);g.connect(out);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.2);g.gain.linearRampToValueAtTime(0,t+.45)}
@@ -1028,7 +1028,7 @@ function sfxPlay(c,out,t,e){
   else chime(880,t,.08,.9);
 }
 let sfxG=null,sfxQ=[],sfxPrev=0;
-function sfxLive(from,to){if(!ac||st.sfx===false)return;if(!sfxG){sfxG=ac.createGain();sfxG.gain.value=.9;sfxG.connect(ac.destination);if(dest)sfxG.connect(dest)}
+function sfxLive(from,to){if(!ac||st.sfx===false)return;if(!sfxG){sfxG=ac.createGain();sfxG.gain.value=.55;sfxG.connect(ac.destination);if(dest)sfxG.connect(dest)}
   for(const e of sfxQ)if(e.t>from&&e.t<=to)try{sfxPlay(ac,sfxG,ac.currentTime+.02,e)}catch(err){}}
 async function setMusic(){
   const m=st.music;$('musicSel').value=m;$('musicFL').hidden=m!=='file';
@@ -1271,7 +1271,7 @@ function voiceMsg(){const m=st.voice,el=$('voiceS');el.className='msg';
 /* ================= voice from an app (API key) ================= */
 const API={
  uplift:{how:'Get your key at upliftai.org → API keys → Create API key (name it Reel Maker). Copy the key that starts with sk_api_ and paste it here.',
-  voices:[['v_meklc281','Urdu Info/Education V2'],['v_8eelc901','Urdu Info/Education'],['male-narrator','Male narrator · documentary'],['crisp-storyteller','Crisp storyteller · male'],['qissa-khawan','Qissa Khawan · male storyteller'],['podcast-host','Podcast host · male'],['urdu-professor','Urdu professor · male'],['dawah-youtuber','Young YouTuber · male'],['field-correspondent','Field reporter · male, fast'],['prime-time-anchor','News anchor · male'],['v_30s70t3a','Nostalgic news'],['v_kwmp7zxt','Gen Z (beta)'],['v_yypgzenx','Dada Jee'],['female-narrator','Female narrator · documentary'],['news-anchor','News anchor · female'],['street-vlogger','Street vlogger · female']]},
+  voices:[['female-narrator','Female narrator · clear, best for explainers'],['news-anchor','News anchor · female'],['news-reader','News reader · female, soft'],['late-night-rj','Radio host · female, warm'],['montessori-teacher','Teacher · female, warm'],['street-vlogger','Vlogger · female, lively'],['v_meklc281','Urdu Info/Education V2'],['v_8eelc901','Urdu Info/Education'],['male-narrator','Male narrator · documentary'],['crisp-storyteller','Crisp storyteller · male'],['qissa-khawan','Qissa Khawan · male storyteller'],['podcast-host','Podcast host · male'],['urdu-professor','Urdu professor · male'],['dawah-youtuber','Young YouTuber · male'],['field-correspondent','Field reporter · male, fast'],['prime-time-anchor','News anchor · male'],['v_30s70t3a','Nostalgic news'],['v_kwmp7zxt','Gen Z (beta)'],['v_yypgzenx','Dada Jee']]},
  gemini:{how:'Get a free key at aistudio.google.com → Get API key. It works with a Google account, no card.',model:'gemini-2.5-flash-preview-tts',
   voices:[['Charon','Charon · male, clear'],['Orus','Orus · male, firm'],['Puck','Puck · male, upbeat'],['Fenrir','Fenrir · male, lively'],['Kore','Kore · female, firm'],['Aoede','Aoede · female, light'],['Zephyr','Zephyr · female, bright'],['Leda','Leda · female, young']]},
  azure:{how:'Create a free Speech resource at portal.azure.com (free tier: 500,000 characters a month). Copy Key 1 and the Region.',
@@ -1279,7 +1279,7 @@ const API={
  eleven:{how:'Get your key at elevenlabs.io → Profile → API keys. Check their plan rules for monetized videos.',model:'eleven_multilingual_v2',voices:[['pNInz6obpgDQGcFmaJgB','Adam (default)'],['21m00Tcm4TlvDq8ikWAM','Rachel (default)']]},
  openai:{how:'Get your key at platform.openai.com → API keys (paid, pay per use).',model:'gpt-4o-mini-tts',
   voices:['onyx','ash','echo','alloy','nova','shimmer','coral','sage','fable','ballad','verse'].map(v=>[v,v[0].toUpperCase()+v.slice(1)])}};
-function apiSt(){st.api=st.api||{svc:'uplift',keys:{},region:'',voice:{},model:{},ev:[]};if(!st.api.upl){st.api.upl=1;if(!Object.values(st.api.keys||{}).some(Boolean))st.api.svc='uplift'}return st.api}
+function apiSt(){st.api=st.api||{svc:'uplift',keys:{},region:'',voice:{},model:{},ev:[]};if(!st.api.upl){st.api.upl=1;if(!Object.values(st.api.keys||{}).some(Boolean))st.api.svc='uplift'}if(!st.api.fv){st.api.fv=1;st.api.voice=st.api.voice||{};st.api.voice.uplift='female-narrator'}return st.api}
 function apiUI(){
   $('apiFrame').hidden=window.top===window;
   const a=apiSt(),c=API[a.svc];$('apiSvc').value=a.svc;$('apiHow').textContent=c.how;$('apiKey').value=a.keys[a.svc]||'';
@@ -1390,8 +1390,10 @@ async function pickAudioCodec(){
 async function mixAudio(total){
   const sr=48000,len=Math.ceil(total*sr),oc=new OfflineAudioContext(2,len,sr);
   if(voiceBuf){const s=oc.createBufferSource();s.buffer=voiceBuf;s.connect(oc.destination);s.start(0)}
-  if(musicBuf){const s=oc.createBufferSource();s.buffer=musicBuf;s.loop=true;const g=oc.createGain(),v=st.musicV/100;g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(v,Math.min(3,total/3));g.gain.setValueAtTime(v,Math.max(0,total-1.5));g.gain.linearRampToValueAtTime(0,total);s.connect(g);g.connect(oc.destination);s.start(0)}
-  if(st.sfx!==false){const g=oc.createGain();g.gain.value=.9;g.connect(oc.destination);for(const e of sfxEvents())try{sfxPlay(oc,g,Math.max(0,e.t),e)}catch(err){}}
+  if(musicBuf){const s=oc.createBufferSource();s.buffer=musicBuf;s.loop=true;const g=oc.createGain(),v=st.musicV/100;g.gain.setValueAtTime(0,0);g.gain.linearRampToValueAtTime(v,Math.min(3,total/3));
+    if(voiceBuf){const vd=voiceBuf.getChannelData(0),vr=voiceBuf.sampleRate,stp=Math.round(vr*.1);let lvl=1;for(let t=3.1;t<total-1.6;t+=.1){const i0=Math.round(t*vr);let e=0;for(let j=i0;j<Math.min(vd.length,i0+stp);j+=4)e=Math.max(e,Math.abs(vd[j]));
+      const want=e>.04?.55:1;if(want!==lvl){g.gain.setTargetAtTime(v*want,t,want<lvl?.05:.4);lvl=want}}g.gain.setTargetAtTime(v,total-1.6,.1)}g.gain.setValueAtTime(v,Math.max(0,total-1.5));g.gain.linearRampToValueAtTime(0,total);s.connect(g);g.connect(oc.destination);s.start(0)}
+  if(st.sfx!==false){const g=oc.createGain();g.gain.value=.55;g.connect(oc.destination);for(const e of sfxEvents())try{sfxPlay(oc,g,Math.max(0,e.t),e)}catch(err){}}
   return oc.startRendering();
 }
 async function fastExport(vc,aco){
