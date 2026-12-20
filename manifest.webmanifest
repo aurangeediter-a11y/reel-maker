@@ -1,0 +1,14 @@
+{
+  "name": "Reel Maker",
+  "short_name": "Reel Maker",
+  "description": "Turn a script into a vertical explainer video with voice.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4ede1",
+  "theme_color": "#e6742e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

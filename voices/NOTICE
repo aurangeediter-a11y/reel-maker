@@ -1,0 +1,9 @@
+Built-in Urdu voices (Apache-2.0, full text in LICENSE):
+- male.part*: matcha_tts.wfp16.onnx from riddleswan/urdu-voice, made from AhsanTalal/urdu-matcha-tts (Apache-2.0). Split into parts for hosting.
+- female.part*: matcha_tts.onnx from AhsanTalal/urdu-matcha-tts-female (Apache-2.0); large weights stored as float16 with a Cast back to float32, then split into parts.
+- vocos.onnx: vocos.wfp16.onnx from riddleswan/urdu-voice, made from BSC-LT/vocos-mel-22khz (Apache-2.0).
+- vocab.json: from AhsanTalal/urdu-matcha-tts (Apache-2.0).
+Training data: UrduSpeech (humairawan), from Rasa (AI4Bharat), CC BY 4.0.
+
+Kokoro voices (voices/kokoro/): Kokoro-82M v1.0 by hexgrad, ONNX export by onnx-community, Apache-2.0. model.part* is model_quantized.onnx split into parts; *.json are the voice style tables from voices/*.bin, rounded to 4 decimals and cut to 350 rows.
+Samples (voices/samples/*.mp3) were made with these voices.

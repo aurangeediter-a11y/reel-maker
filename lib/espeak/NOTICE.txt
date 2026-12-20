@@ -1,0 +1,2 @@
+espeak-ng 1.0.2 (npm "espeak-ng", eSpeak NG compiled to WebAssembly by ianmarmour/espeak-ng.js). GPL-3.0-or-later, see LICENSE.txt. Source: https://github.com/espeak-ng/espeak-ng and https://github.com/ianmarmour/espeak-ng.js
+Used only to turn text into phonemes for the Kokoro voices.
