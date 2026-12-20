@@ -206,7 +206,6 @@ pre.guide{white-space:pre-wrap;font:13px/1.55 ui-monospace,monospace;background:
     <label class="chk"><input type="checkbox" id="sfxC"><span>Sound effects: pen writing, pop, a sound for each app logo</span></label>
     <label class="chk"><input type="checkbox" id="epSayC"><span>Start with “You are watching… episode number…”</span></label>
     <label class="chk"><input type="checkbox" id="logosC"><span>Show app logos (ChatGPT, Claude, WhatsApp…) when the script names them</span></label>
-    <label class="chk"><input type="checkbox" id="mockC"><span>Show “Illustrative mock UI” label</span></label>
   </div>
 </details>
 
@@ -445,7 +444,7 @@ RULES
 
 /* ================= state ================= */
 let st, logoImg=null, photoImg=null, voiceBuf=null, musicBuf=null, env=null;
-const DEF={script:EX.ur,lang:'auto',res:1,ep:'01',mock:true,logos:true,sfx:true,epSay:true,music:'soft',musicV:6,voice:'k:hm_omega',speed:1,me:{name:'',en:'',chan:'',intro:true,outro:true}};
+const DEF={script:EX.ur,lang:'auto',res:1,ep:'01',logos:true,sfx:true,epSay:true,music:'soft',musicV:6,voice:'k:hm_omega',speed:1,me:{name:'',en:'',chan:'',intro:true,outro:true}};
 function loadState(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   st=Object.assign({},DEF,d||{});if(!st.mv2){st.mv2=1;st.musicV=Math.min(st.musicV,6)}st.me=Object.assign({},DEF.me,(d&&d.me)||{});
   if(st.logo)mkImg(st.logo,i=>{logoImg=i;dirty=true});mkImg(st.photo||'me.jpg',i=>{photoImg=i;dirty=true})}
@@ -620,7 +619,6 @@ function header(s){
   else if(photoImg){const cx=x+z/2,cy=y+z/2,r=z/2;ctx.save();ctx.fillStyle='rgba(70,45,20,.18)';ctx.beginPath();ctx.arc(cx+4,cy+5,r,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();const k=Math.max(z/photoImg.width,z/photoImg.height),w=photoImg.width*k,h=photoImg.height*k;ctx.drawImage(photoImg,cx-w/2,cy-h/2,w,h);ctx.restore();strokePoly(circPts(cx,cy,r+2,5,1),1,5,C.or)}
   else if(ini){box(x,y,z,z,{fill:'#fff',lw:3,seed:5,shadow:false});ctx.fillStyle=C.or;ctx.beginPath();ctx.arc(x+z/2,y+z/2,36,0,7);ctx.fill();latin(ini,x+z/2,y+z/2+2,28,'#fff',800)}
   if(s.type!=='hook'&&parsed.ep)latin('EPISODE '+parsed.ep,700,137,22,C.or,700,'right');
-  if(st.mock&&(s.type==='step'||s.type==='diagram'))latin('Illustrative mock UI',W/2+4,176,16,'#8f8576',600);
 }
 /* app logos: simple drawn badges shown when the script names the app */
 const BRANDS=[['chatgpt',/chat\s*-?gpt|چیٹ\s*جی\s*پی\s*ٹی|چیټ\s*جي\s*پي\s*ټي|چیٹ جی پی/i],['claude',/claude|کلاڈ|کلوڈ|کلاوڈ/i],['gemini',/gemini|جیمنائی|جیمینی|جمنائی/i],['whatsapp',/whats\s*app|واٹس\s*ایپ|واٹس\s*اپ|واټس\s*اپ|واټس\s*ایپ/i],['youtube',/you\s*tube|یوٹیوب|یو ٹیوب|یوټیوب/i],['instagram',/instagram|انسٹاگرام|انسټاګرام/i],['facebook',/facebook|فیس\s*بک|فېسبوک|فیسبک/i],['google',/google|گوگل|ګوګل/i]];
@@ -942,7 +940,6 @@ for(const [id,k] of [['meIntro','intro'],['meOutro','outro']])$(id).onchange=e=>
 $('langSel').onchange=e=>{st.lang=e.target.value;save();refresh()};
 $('resSel').onchange=e=>{st.res=+e.target.value;save()};
 $('epIn').oninput=e=>{st.ep=e.target.value;save();refresh()};
-$('mockC').onchange=e=>{st.mock=e.target.checked;save();dirty=true};
 $('logosC').onchange=e=>{st.logos=e.target.checked;save();dirty=true};
 $('sfxC').onchange=e=>{st.sfx=e.target.checked;save()};
 $('epSayC').onchange=e=>{st.epSay=e.target.checked;save();refresh()};
@@ -1471,7 +1468,7 @@ $('saveV').onclick=async()=>{
 /* ================= boot ================= */
 loadState();
 $('script').value=st.script;$('meName').value=st.me.name;$('meEn').value=st.me.en;$('meChan').value=st.me.chan;$('meIntro').checked=st.me.intro;$('meOutro').checked=st.me.outro;
-$('langSel').value=st.lang;$('resSel').value=String(st.res);$('epIn').value=st.ep;$('mockC').checked=st.mock;$('musicV').value=st.musicV;setTimeout(()=>setMusic().catch(e=>console.warn(e)),300);
+$('langSel').value=st.lang;$('resSel').value=String(st.res);$('epIn').value=st.ep;$('musicV').value=st.musicV;setTimeout(()=>setMusic().catch(e=>console.warn(e)),300);
 $('logoP').src=st.logo||BLANK;$('photoP').onerror=function(){this.onerror=null;this.src=BLANK};$('photoP').src=st.photo||'me.jpg';$('logosC').checked=st.logos!==false;$('sfxC').checked=st.sfx!==false;$('epSayC').checked=st.epSay!==false;
 if(st.voice&&isBuilt(st.voice)&&!vInfo(st.voice))st.voice='k:hm_omega';st.vv=3;refresh();$('vSpeed').value=st.speed;renderVoices();setMode(st.voice);checkVoices();T=Math.min(2.6,TL.total);requestAnimationFrame(loop);
 Promise.all(['700 60px "Noto Nastaliq Urdu"','700 40px "Noto Naskh Arabic"','700 40px Poppins','800 40px Poppins','600 20px Poppins'].map(f=>document.fonts.load(f,'کیسے ښه Claude'))).then(()=>{dirty=true}).catch(()=>{});
